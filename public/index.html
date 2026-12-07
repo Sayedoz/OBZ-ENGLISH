@@ -995,13 +995,15 @@ body.has-mic .micbtn{display:inline-flex}
 .trsvg{display:block;width:100%;height:min(46vh,330px);touch-action:none;user-select:none;-webkit-user-select:none}
 .trsvg .tl1{stroke:#9DB8F2;stroke-width:1.4}.trsvg .tl2{stroke:#C2CFDD;stroke-width:1.2;stroke-dasharray:5 5}.trsvg .tl3{stroke:#D5E2FB;stroke-width:1.2}
 .trsvg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.trsvg .ttrack{stroke:#EAF0F6;stroke-width:15}
+.trsvg .tedge{stroke:#C9D8E8;stroke-width:33}
+.trsvg .ttrack{stroke:#F3F7FB;stroke-width:28}
 .trsvg .tdots{stroke:#ACBCCF;stroke-width:3.4;stroke-dasharray:.1 6.2}.trsvg .tdots.act{stroke:#2F6FB8}
-.trsvg .tink{stroke-width:12;stroke-dasharray:0 9999}
+.trsvg .tink{stroke-width:20;stroke-dasharray:0 9999;transition:stroke .35s}
+.trsvg.gold .tink{stroke:#FFC531!important}.trsvg.gold{animation:trgold .6s ease}@keyframes trgold{40%{transform:scale(1.08)}}
 .trsvg .tink.flash{animation:inkf .5s}
-@keyframes inkf{50%{stroke-width:16;filter:brightness(1.2)}}
-.trsvg .tstart{fill:#22B573;stroke:#fff;stroke-width:2}.trsvg .tstart.pulse{animation:tpulse .5s 3}
-@keyframes tpulse{50%{r:10}}
+@keyframes inkf{50%{stroke-width:25;filter:brightness(1.2)}}
+.trsvg .tstart{fill:#22B573;stroke:#fff;stroke-width:2.5;r:8}.trsvg .tend{fill:#fff;stroke:#22B573;stroke-width:2}.trsvg .tresume{fill:#22B573;stroke:#fff;stroke-width:2.5;animation:tpulse .8s infinite}.trsvg .tstart.pulse{animation:tpulse .5s 3}
+@keyframes tpulse{50%{r:11}}
 .trsvg .tarrow{fill:#F0435A}.trsvg .tnum{fill:#F0435A}.trsvg .tnumt{fill:#fff;font:700 9px Fredoka,sans-serif;text-anchor:middle}
 .trlbl{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:2px 14px;visibility:hidden;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .trlbl.pop{animation:lblpop .3s cubic-bezier(.2,1.6,.4,1)}@keyframes lblpop{from{transform:translateX(-50%) scale(.5)}}
@@ -4961,7 +4963,7 @@ function drawTraceHub(){
  $("trBody").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{sfx.tap();openTrace(b.dataset.l)});
 }
 function trTile(c,m,hl){const B=m[c],s=m[c.toLowerCase()];return `<button class="trtile${B&&s?" done":""}${hl?" hl":""}" data-l="${c}"><b><span style="color:${TRC[0]}">${c}</span><span style="color:${TRC[1]}">${c.toLowerCase()}</span></b><small>${B?"✓":"○"} ${s?"✓":"○"}</small></button>`}
-function trPhase(ph){TR.ph=ph;TR.si=0;cancelAnimationFrame(TR.anim);drawTrace();
+function trPhase(ph){trHum.off();TR.ph=ph;TR.si=0;cancelAnimationFrame(TR.anim);drawTrace();
  if(ph==="watch")setTimeout(()=>trDemoAll(1),450);
  else if(ph==="with")trWithNext();
  else if(ph==="turn")trArm();
@@ -4969,16 +4971,17 @@ function trPhase(ph){TR.ph=ph;TR.si=0;cancelAnimationFrame(TR.anim);drawTrace();
 function trPaper(){const ch=trLetters(),S=TRL[ch];
  return `<svg class="trsvg" id="trSvg" viewBox="-40 -6 180 152" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Trace the letter ${ch}">
   <line x1="-60" x2="160" y1="10" y2="10" class="tl1"/><line x1="-60" x2="160" y1="55" y2="55" class="tl2"/><line x1="-60" x2="160" y1="100" y2="100" class="tl1"/><line x1="-60" x2="160" y1="135" y2="135" class="tl3"/>
+  ${S.map((s,i)=>`<path d="${s[0]}" class="tedge"/>`).join("")}
   ${S.map((s,i)=>`<path d="${s[0]}" class="ttrack"/>`).join("")}
   ${S.map((s,i)=>`<path d="${s[0]}" class="tdots" data-g="${i}"/>`).join("")}
   ${S.map((s,i)=>`<path d="${s[0]}" class="tink" data-k="${i}" style="stroke:${TRC[i%4]}"/>`).join("")}
   <g id="trMarks"></g>${PENCIL}</svg>`}
 function trMarks(only){const svg=$("trSvg");if(!svg)return;const S=TRL[trLetters()];let h="";const placed=[];
  S.forEach((s,i)=>{if(only!=null&&i!==only)return;const p=svg.querySelector(`.tdots[data-g="${i}"]`),L=p.getTotalLength(),a=p.getPointAtLength(0);
-  if(L<4){h+=`<circle cx="${a.x}" cy="${a.y}" r="6" class="tstart"/><g transform="translate(${a.x+10},${a.y-12})"><circle r="7" class="tnum"/><text y="3.5" class="tnumt">${i+1}</text></g>`;return}
+  if(L<4){h+=`<circle cx="${a.x}" cy="${a.y}" r="8" class="tstart"/><g transform="translate(${a.x+10},${a.y-12})"><circle r="7" class="tnum"/><text y="3.5" class="tnumt">${i+1}</text></g>`;return}
   const b=p.getPointAtLength(Math.min(L*.28,26)),c=p.getPointAtLength(Math.min(L*.28,26)+6),ang=Math.atan2(c.y-b.y,c.x-b.x)*180/Math.PI;
   let nx=a.x-(c.y-b.y)/6*11,ny=a.y+(c.x-b.x)/6*11;for(const q of placed){if(Math.hypot(q[0]-nx,q[1]-ny)<15){nx+=nx>=a.x?15:-15}}placed.push([nx,ny]);
-  h+=`<circle cx="${a.x}" cy="${a.y}" r="6" class="tstart"/><g transform="translate(${b.x},${b.y}) rotate(${ang})"><polygon points="5,0 -3,-4.5 -3,4.5" class="tarrow"/></g><g transform="translate(${nx},${ny})"><circle r="7" class="tnum"/><text y="3.5" class="tnumt">${i+1}</text></g>`});
+  const z=p.getPointAtLength(L);h+=`<circle cx="${z.x}" cy="${z.y}" r="4.5" class="tend"/><circle cx="${a.x}" cy="${a.y}" r="8" class="tstart"/><g transform="translate(${b.x},${b.y}) rotate(${ang}) scale(1.3)"><polygon points="5,0 -3,-4.5 -3,4.5" class="tarrow"/></g><g transform="translate(${nx},${ny})"><circle r="7" class="tnum"/><text y="3.5" class="tnumt">${i+1}</text></g>`});
  $("trMarks").innerHTML=h}
 function trInk(i,f){const p=$("trSvg").querySelector(`.tink[data-k="${i}"]`);if(!p)return;const L=p.getTotalLength()||1;p.style.strokeDasharray=L+" "+(L+5);p.style.strokeDashoffset=L*(1-f)}
 function trPencil(i,f){const svg=$("trSvg");if(!svg)return;const g=svg.querySelector(".tpencil");if(i==null){g.style.display="none";return}const p=svg.querySelector(`.tdots[data-g="${i}"]`),q=p.getPointAtLength(p.getTotalLength()*f);g.style.display="";g.setAttribute("transform",`translate(${q.x},${q.y})`)}
@@ -4998,27 +5001,36 @@ function trArm(){const svg=$("trSvg"),S=TRL[trLetters()];if(!svg)return;
  TR.pts=Array.from({length:n+1},(_,k)=>p.getPointAtLength(L*k/n));TR.L=TR.L;TR.idx=0;TR.off=0;TR.dot=L<4;trLabel(TR.si);
  svg.querySelectorAll(".tdots").forEach((d,k)=>d.classList.toggle("act",k===TR.si));
 }
+const trHum={o:null,g:null,t:0,
+ on(){if(this.o||!$("optSound").checked)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+  const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=300;g.gain.value=0;o.connect(g).connect(actx.destination);o.start();g.gain.setTargetAtTime(.06,actx.currentTime,.03);this.o=o;this.g=g}catch(e){}},
+ set(f){if(!this.o)return;const t=actx.currentTime;this.o.frequency.setTargetAtTime(300+f*500,t,.05);const n=performance.now();
+  if(n-this.t>110){this.t=n;try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=900+f*700;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.07)}catch(e){}}},
+ off(){if(!this.o)return;const o=this.o,g=this.g;this.o=null;try{g.gain.setTargetAtTime(0,actx.currentTime,.03);o.stop(actx.currentTime+.2)}catch(e){}}};
+const trBoop=()=>beep([[180,.16,"triangle"],[140,.18,"triangle"]]);
+function trResume(){const m=$("trMarks");if(!m)return;m.querySelectorAll(".tresume").forEach(x=>x.remove());if(!TR.idx||!TR.pts.length)return;
+ const q=TR.pts[TR.idx];m.insertAdjacentHTML("beforeend",`<circle cx="${q.x}" cy="${q.y}" r="8" class="tresume"/>`)}
 function trPt(e){const svg=$("trSvg"),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
-const TOL=15;
+const TOL=20;
 function trDown(e){if(TR.mode!=="letter"||!(TR.ph==="with"||TR.ph==="turn")||TR.ghost||!TR.pts.length)return;const q=trPt(e),a=TR.pts[TR.idx];
  if(TR.dot){if(Math.hypot(q.x-a.x,q.y-a.y)<TOL*1.6){trInk(TR.si,1);sfx.ok();trStrokeDone()}else trNudge();return}
- if(Math.hypot(q.x-a.x,q.y-a.y)>TOL*1.5){trNudge();return}
- TR.down=true;try{$("trSvg").setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}
+ if(Math.hypot(q.x-a.x,q.y-a.y)>TOL*1.5){trBoop();if(TR.idx){trSay("Keep going from the green dot!");trResume()}else trNudge();return}
+ TR.down=true;TR.off=0;trHum.on();const rm=$("trMarks");if(rm)rm.querySelectorAll(".tresume").forEach(x=>x.remove());try{$("trSvg").setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}
 function trMove(e){if(!TR.down)return;e.preventDefault();const q=trPt(e);let best=1e9,bj=TR.idx;
  for(let j=TR.idx;j<Math.min(TR.pts.length,TR.idx+28);j++){const d=Math.hypot(q.x-TR.pts[j].x,q.y-TR.pts[j].y);if(d<best){best=d;bj=j}}
- if(best<TOL){TR.off=0;if(bj>TR.idx){TR.idx=bj;trInk(TR.si,TR.idx/(TR.pts.length-1))}
-  if(TR.idx>=TR.pts.length-3){TR.down=false;trInk(TR.si,1);sfx.ok();trStrokeDone()}}
- else if(best>TOL*2.2&&++TR.off>4){TR.down=false;TR.idx=0;TR.off=0;trInk(TR.si,0);sfx.bad();trSay("Oops! Follow the dots. Start again at the green dot.");const w=$("trWrap");if(w){w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake")}}}
-function trUp(){TR.down=false}
+ if(best<TOL){TR.off=0;if(bj>TR.idx){TR.idx=bj;const f=TR.idx/(TR.pts.length-1);trInk(TR.si,f);trHum.set(f)}
+  if(TR.idx>=TR.pts.length-3){TR.down=false;trHum.off();trInk(TR.si,1);sfx.ok();trStrokeDone()}}
+ else if(best>TOL*2.2&&++TR.off>4){TR.down=false;TR.off=0;trHum.off();trBoop();trSay("Oops! Stay on the road. Put your finger back on the green dot.");trResume();const w=$("trWrap");if(w){w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake")}}}
+function trUp(){if(TR.down){TR.down=false;trHum.off();trResume()}}
 function trNudge(){trSay("Start at the green dot!");const s=$("trMarks").querySelector(".tstart");if(s){s.classList.remove("pulse");void s.getBBox();s.classList.add("pulse")}}
 function trStrokeDone(){const S=TRL[trLetters()];const el=$("trSvg").querySelector(`.tink[data-k="${TR.si}"]`);if(el){el.classList.remove("flash");void el.getBBox();el.classList.add("flash")}
  TR.si++;if(TR.si>=S.length){setTimeout(trStrokeDoneAll,350);return}
  if(TR.ph==="with"){setTimeout(trWithNext,400)}else{trSay(`Great! Now stroke ${TR.si+1}.`);trArm()}}
-function trStrokeDoneAll(){TR.pts=[];
+function trStrokeDoneAll(){TR.pts=[];trHum.off();const sv=$("trSvg");if(sv&&(TR.ph==="with"||TR.ph==="turn")){sv.style.transformOrigin="50% 50%";sv.classList.add("gold");const mk=$("trMarks");if(mk)mk.innerHTML=""}
  if(TR.ph==="with"){sfx.win();trSay("Well done! Now it's your turn!");setTimeout(()=>{TR.rep=0;trPhase("turn")},900);return}
  if(TR.ph==="turn"){TR.rep++;traceStore.add(me.st.id,trLetters());
   if(TR.rep<2){sfx.win();trSay("Super! One more time!");setTimeout(()=>{trPhase("turn")},900);return}
-  trPhase("cele")}}
+  setTimeout(()=>trPhase("cele"),700)}}
 function drawTrace(){
  if(TR.mode==="hub")return drawTraceHub();
  const ch=trLetters(),big=TR.L,sm=TR.L.toLowerCase(),W=TRW[big],cs=TR.cs,sid=me.st.id;
@@ -5050,7 +5062,7 @@ function drawTrace(){
  else if(cele){nx.onclick=()=>{sfx.tap();if(TR.cs==="big"){TR.cs="small";TR.rep=0;trPhase("watch")}else trPhase("done")}}
  else if(ag)ag.onclick=()=>{if(TR.ghost)return;const i=TR.si;TR.ghost=true;const keep=TR.idx;trAnimate(i,700,()=>{setTimeout(()=>{trInk(i,0);trPencil(null);TR.ghost=false;trArm()},250)})};
 }
-$("trBack").addEventListener("click",()=>{cancelAnimationFrame(TR.anim);if(TR.mode==="letter"){openTraceHub(TR.from);return}if(TR.from==="unit"){renderUnit();show("unit","b")}else if(TR.from==="learn")go("units","b");else go("home","b")});
+$("trBack").addEventListener("click",()=>{cancelAnimationFrame(TR.anim);trHum.off();if(TR.mode==="letter"){openTraceHub(TR.from);return}if(TR.from==="unit"){renderUnit();show("unit","b")}else if(TR.from==="learn")go("units","b");else go("home","b")});
 
 /* ================= LESSON MAKER: objective-based PPP lessons =================
    Each lesson is organised by learning objective:  Objective 1 (Presentation → Practice) → Objective 2 (…) → …
